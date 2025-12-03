@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Users List</title>
+    <style>
+        table {
+            width: 70%;
+            margin: 20px auto;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #888;
+        }
+        button {
+            padding: 6px 12px;
+        }
+    </style>
+</head>
+<body>
+
+<h2 style="text-align:center;">All Users</h2>
+
+<table id="userTable">
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Password</th>
+    </tr>
+</table>
+
+<script>
+// Load users
+function loadUsers() {
+    fetch("http://localhost:5000/users")
+    .then(res => res.json())
+    .then(users => {
+        const table = document.getElementById("userTable");
+
+        users.forEach(u => {
+            table.innerHTML += `
+            <tr>
+                <td>${u.id}</td>
+                <td><input value="${u.name}" id="name${u.id}"></td>
+                <td><input value="${u.email}" id="email${u.id}"></td>
+                <td><input value="${u.password}" id="pass${u.id}"></td>
+
+                <td>
+                    <button onclick="updateUser(${u.id})">Update</button>
+                    <button onclick="deleteUser(${u.id})" style="background:red;color:white;">Delete</button>
+                </td>
+            </tr>`;
+        });
+    });
+}
+
+loadUsers();
+
+// Update user
+function updateUser(id) {
+    const updatedUser = {
+        name: document.getElementById("name" + id).value,
+        email: document.getElementById("email" + id).value,
+        password: document.getElementById("pass" + id).value
+    };
+
+    fetch("http://localhost:5000/update/" + id, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedUser)
+    })
+    .then(res => res.json())
+    .then(data => alert(data.message));
+}
+
+// Delete user
+function deleteUser(id) {
+    fetch("http://localhost:5000/delete/" + id, { method: "DELETE" })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.message);
+        location.reload();
+    });
+}
+</script>
+
+</body>
+</html>
